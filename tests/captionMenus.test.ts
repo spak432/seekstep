@@ -2,14 +2,14 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { playerFixture } from './player.ts';
 
-test('Coupang Play restores Korean using its subtitle menu and leaves audio alone', t => {
+test('Coupang Play toggles the mounted subtitle rows even when the hover menu is hidden', t => {
   const { dom, window, pressC } = playerFixture('play.coupang.com', `
     <video></video>
-    <button aria-label="음성&amp;자막" aria-expanded="false"></button>
+    <button></button>
     <section hidden>
       <h4>자막</h4>
       <div id="subtitles">
-        <div id="off"><span>자막없음</span></div>
+        <div id="off">자막없음</div>
         <div id="ko"><span>한국어</span><svg></svg></div>
         <div id="en"><span>영어</span></div>
       </div>
@@ -21,16 +21,18 @@ test('Coupang Play restores Korean using its subtitle menu and leaves audio alon
   const { document } = window;
   const button = document.querySelector('button')!;
   const menu = document.querySelector('section')!;
-  button.onclick = () => {
-    menu.hidden = !menu.hidden;
-    button.setAttribute('aria-expanded', String(!menu.hidden));
-  };
+  const openMenu = t.mock.fn();
+  button.addEventListener('click', openMenu);
   const audio = t.mock.fn();
   document.getElementById('audio')!.addEventListener('click', audio);
   for (const row of document.querySelectorAll('#subtitles > div')) {
     row.addEventListener('click', () => {
       menu.querySelector('svg')?.remove();
-      row.append(document.createElementNS('http://www.w3.org/2000/svg', 'svg'));
+      const mark = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      const title = document.createElementNS('http://www.w3.org/2000/svg', 'title');
+      title.textContent = '선택됨';
+      mark.append(title);
+      row.append(mark);
     });
   }
 
@@ -39,7 +41,48 @@ test('Coupang Play restores Korean using its subtitle menu and leaves audio alon
   assert.equal(menu.hidden, true);
   assert.equal(pressC(), true);
   assert.equal(menu.querySelector('svg')?.parentElement?.id, 'ko');
+  assert.equal(pressC(), true);
+  assert.equal(menu.querySelector('svg')?.parentElement?.id, 'off');
+  assert.equal(pressC(), true);
+  assert.equal(menu.querySelector('svg')?.parentElement?.id, 'ko');
   assert.equal(audio.mock.callCount(), 0);
+  assert.equal(openMenu.mock.callCount(), 0);
+});
+
+test('Coupang Play opens a lazy subtitle menu through hover and restores the previous track', async t => {
+  const { dom, window, pressC } = playerFixture('www.coupangplay.com', `
+    <video></video>
+    <button aria-describedby="subtitle-tooltip"></button>
+    <span id="subtitle-tooltip" hidden>음성 &amp; 자막</span>
+  `);
+  t.after(() => dom.window.close());
+  const trigger = window.document.querySelector('button')!;
+  let selected = 'ko';
+  const clickTrigger = t.mock.fn();
+  trigger.addEventListener('click', clickTrigger);
+  trigger.addEventListener('mouseover', () => window.queueMicrotask(() => {
+    const panel = window.document.createElement('section');
+    panel.innerHTML = `<h4>자막</h4><div>
+      <button id="off">자막없음</button>
+      <button id="en">영어</button>
+      <button id="ko">한국어</button>
+    </div>`;
+    panel.querySelectorAll('button').forEach(row => {
+      row.setAttribute('aria-checked', String(row.id === selected));
+      row.addEventListener('click', () => { selected = row.id; });
+    });
+    trigger.after(panel);
+  }));
+  trigger.addEventListener('mouseout', () => window.document.querySelector('section')?.remove());
+
+  assert.equal(pressC(), true);
+  await new Promise(resolve => window.setTimeout(resolve, 0));
+  assert.equal(selected, 'off');
+  assert.equal(window.document.querySelector('section'), null);
+  assert.equal(pressC(), true);
+  await new Promise(resolve => window.setTimeout(resolve, 0));
+  assert.equal(selected, 'ko');
+  assert.equal(clickTrigger.mock.callCount(), 0);
 });
 
 test('Tubi uses only the subtitle options when a CC menu is open', t => {

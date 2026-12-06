@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "seekstep",
-  "version": "2.5",
+  "version": "2.5.2",
   "description": "Jump back or forward 5 or 3 seconds and toggle available subtitles with C on streaming sites.",
   "content_scripts": [
     {
