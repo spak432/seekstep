@@ -1,0 +1,5 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": { "outFile": "chrome/netflix_main.js" },
+  "files": ["src/netflix_main.ts"]
+}

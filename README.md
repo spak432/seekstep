@@ -14,6 +14,12 @@ After I switched to it, my listening got a lot better.
 | `→` | Forward 5 seconds |
 | `[` | Back 3 seconds |
 | `]` | Forward 3 seconds |
+| `C` | Toggle available subtitles during playback |
+
+Select a subtitle language in the player, then press `C` to turn it off and on again.
+YouTube uses its own shortcut. On Prime Video, Seekstep uses the player's subtitle
+switch when available. Other Prime Video player versions handle `C` themselves
+and may cycle through languages.
 
 ## Installation
 
@@ -52,6 +58,16 @@ That install stays after you quit Firefox.
 ## Usage
 
 Open a video and use the keys above.
+
+## Development
+
+The TypeScript sources live in `src/`. Both browser folders include the compiled
+scripts and can be loaded directly. To rebuild and run the player tests with Node.js 24:
+
+```bash
+npm ci
+npm test
+```
 
 ## License
 

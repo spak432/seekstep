@@ -1,0 +1,13 @@
+{
+  "name": "seekstep",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc -p tsconfig.json && tsc -p tsconfig.netflix.json && node -e \"for (const name of ['content.js', 'netflix_main.js']) require('node:fs').copyFileSync('chrome/' + name, 'firefox/' + name)\"",
+    "test": "npm run build && node --test tests/*.test.ts"
+  },
+  "devDependencies": {
+    "jsdom": "^26.1.0",
+    "typescript": "~5.9.3"
+  }
+}
